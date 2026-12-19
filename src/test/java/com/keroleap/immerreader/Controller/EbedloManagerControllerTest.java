@@ -8,11 +8,14 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import com.keroleap.immerreader.Service.RtspFrameGrabber;
 import com.keroleap.immerreader.SharedData.EbedloData;
 import com.keroleap.immerreader.SharedData.EbedloManagerData;
 import com.keroleap.immerreader.SharedData.ErrorStatistics;
 import com.keroleap.immerreader.SharedData.TrimMode;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -31,6 +34,9 @@ class EbedloManagerControllerTest {
 
     @MockitoBean
     private ErrorStatistics errorStatistics;
+
+    @MockitoBean
+    private RtspFrameGrabber rtspFrameGrabber;
 
     @Test
     void getPoints_returnsCurrentValues() throws Exception {
@@ -104,6 +110,36 @@ class EbedloManagerControllerTest {
                         .param("points", "1,2,3,4")
                         .param("threshold", "100"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void setCameraUrl_updatesUrlAndStopsPreviousStream() throws Exception {
+        when(ebedloManagerData.getCameraUrl()).thenReturn("rtsp://old-camera/stream");
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/EbedloManager/cameraUrl")
+                        .param("cameraUrl", " rtsp://new-camera/stream "))
+                .andExpect(status().isOk());
+
+        verify(ebedloManagerData).setCameraUrl("rtsp://new-camera/stream");
+        verify(rtspFrameGrabber).stopStream("rtsp://old-camera/stream");
+    }
+
+    @Test
+    void setCameraUrl_blank_returnsBadRequest() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/EbedloManager/cameraUrl")
+                        .param("cameraUrl", "   "))
+                .andExpect(status().isBadRequest());
+
+        verify(ebedloManagerData, never()).setCameraUrl(any());
+    }
+
+    @Test
+    void setCameraUrl_unsupportedScheme_returnsBadRequest() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/EbedloManager/cameraUrl")
+                        .param("cameraUrl", "ftp://camera/stream"))
+                .andExpect(status().isBadRequest());
+
+        verify(ebedloManagerData, never()).setCameraUrl(any());
     }
 
     @Test

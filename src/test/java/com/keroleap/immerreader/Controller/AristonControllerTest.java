@@ -1,5 +1,6 @@
 package com.keroleap.immerreader.Controller;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -35,6 +36,11 @@ class AristonControllerTest {
 
     @MockitoBean
     private AristonManagerData aristonManagerData;
+
+    @BeforeEach
+    void setUp() {
+        when(aristonManagerData.getCameraUrl()).thenReturn("http://camera.local/image.jpg");
+    }
 
     @Test
     void getAristonRestData_returnsJson() throws Exception {

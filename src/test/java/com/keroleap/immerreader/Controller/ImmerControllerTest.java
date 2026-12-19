@@ -2,6 +2,7 @@ package com.keroleap.immerreader.Controller;
 
 import java.awt.image.BufferedImage;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -39,6 +40,11 @@ class ImmerControllerTest {
 
     @MockitoBean
     private ImmerManagerData immerManagerData;
+
+    @BeforeEach
+    void setUp() {
+        when(immerManagerData.getCameraUrl()).thenReturn("http://camera.local/image.jpg");
+    }
 
     @Test
     void uncroppedImage_returnsJpegWhenCameraAvailable() throws Exception {

@@ -50,6 +50,7 @@ class ImmerSchedulerTest {
         MockitoAnnotations.openMocks(this);
         when(immerManagerData.getXs()).thenReturn(new int[ImmerManagerData.POINT_COUNT]);
         when(immerManagerData.getYs()).thenReturn(new int[ImmerManagerData.POINT_COUNT]);
+        when(immerManagerData.getCameraUrl()).thenReturn("http://camera.local/image.jpg");
     }
 
     @Test

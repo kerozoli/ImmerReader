@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
@@ -29,6 +30,10 @@ public class AristonManagerData {
     private final AtomicInteger intervalSeconds = new AtomicInteger(DEFAULT_INTERVAL_SECONDS);
     private final AtomicBoolean enabled = new AtomicBoolean(false);
 
+    // Camera snapshot/stream URL, editable from the manager UI and persisted.
+    @Value("${camera.ariston.url:http://192.168.1.191/cgi/jpg/image.cgi}")
+    private volatile String cameraUrl = "http://192.168.1.191/cgi/jpg/image.cgi";
+
     @PostConstruct
     private void load() {
         File file = new File(DATA_FILE);
@@ -44,6 +49,7 @@ public class AristonManagerData {
                 endY.set(Integer.parseInt(props.getProperty("endY", "180")));
                 intervalSeconds.set(Integer.parseInt(props.getProperty("intervalSeconds", String.valueOf(DEFAULT_INTERVAL_SECONDS))));
                 enabled.set(Boolean.parseBoolean(props.getProperty("enabled", "false")));
+                cameraUrl = props.getProperty("cameraUrl", cameraUrl);
             } catch (IOException | NumberFormatException e) {
                 logger.warn("Could not load offset data from {}: {}", DATA_FILE, e.getMessage());
             }
@@ -60,6 +66,7 @@ public class AristonManagerData {
         props.setProperty("endY", String.valueOf(endY.get()));
         props.setProperty("intervalSeconds", String.valueOf(intervalSeconds.get()));
         props.setProperty("enabled", String.valueOf(enabled.get()));
+        props.setProperty("cameraUrl", cameraUrl);
         File file = new File(DATA_FILE);
         File parent = file.getParentFile();
         if (!parent.exists() && !parent.mkdirs()) {
@@ -133,6 +140,15 @@ public class AristonManagerData {
 
     public void setEnabled(boolean enabled) {
         this.enabled.set(enabled);
+        save();
+    }
+
+    public String getCameraUrl() {
+        return cameraUrl;
+    }
+
+    public void setCameraUrl(String cameraUrl) {
+        this.cameraUrl = cameraUrl;
         save();
     }
 

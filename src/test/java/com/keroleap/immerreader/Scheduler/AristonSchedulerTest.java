@@ -49,6 +49,7 @@ class AristonSchedulerTest {
         when(aristonManagerData.getControlY()).thenReturn(50);
         when(aristonManagerData.getEndX()).thenReturn(100);
         when(aristonManagerData.getEndY()).thenReturn(0);
+        when(aristonManagerData.getCameraUrl()).thenReturn("http://camera.local/image.jpg");
     }
 
     @Test

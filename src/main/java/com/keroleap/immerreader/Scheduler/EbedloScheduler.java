@@ -14,7 +14,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.Trigger;
 import org.springframework.scheduling.TriggerContext;
@@ -36,9 +35,6 @@ import jakarta.annotation.PreDestroy;
 public class EbedloScheduler {
 
     private static final Logger logger = LoggerFactory.getLogger(EbedloScheduler.class);
-
-    @Value("${camera.ebedlo.url}")
-    private String cameraUrl;
 
     @Autowired
     private EbedloData ebedloData;
@@ -66,6 +62,7 @@ public class EbedloScheduler {
     private volatile ErrorType lastErrorType = null;
     private volatile ScheduledFuture<?> scheduledFuture;
     private final AtomicLong configuredIntervalMs = new AtomicLong(15000);
+    private volatile String lastCameraUrl;
 
     @PostConstruct
     public void init() {
@@ -94,10 +91,11 @@ public class EbedloScheduler {
     }
 
     public void EbedloScheduledRead() {
+        String cameraUrl = currentCameraUrl();
         if (!ebedloManagerData.isEnabled()) {
             consecutiveErrors.set(0);
             lastErrorType = null;
-            rtspFrameGrabber.stopStream(cameraUrl);
+            stopStream(cameraUrl);
             return;
         }
 
@@ -143,6 +141,26 @@ public class EbedloScheduler {
         } catch (Exception e) {
             logger.error("Error fetching Ebedlo data: {}", e.getMessage());
             handleError(ErrorType.FETCH_ERROR);
+        }
+    }
+
+    /**
+     * Returns the configured URL and stops the previous RTSP stream when the URL
+     * changed, so a reconfigured camera does not leave a stale stream running.
+     */
+    private String currentCameraUrl() {
+        String cameraUrl = ebedloManagerData.getCameraUrl();
+        String previous = lastCameraUrl;
+        if (previous != null && !previous.equals(cameraUrl)) {
+            stopStream(previous);
+        }
+        lastCameraUrl = cameraUrl;
+        return cameraUrl;
+    }
+
+    private void stopStream(String cameraUrl) {
+        if (cameraUrl != null && !cameraUrl.isBlank()) {
+            rtspFrameGrabber.stopStream(cameraUrl);
         }
     }
 

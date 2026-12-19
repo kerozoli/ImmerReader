@@ -9,7 +9,6 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,9 +24,6 @@ import com.keroleap.immerreader.SharedData.EbedloManagerData;
 @Controller
 @RequestMapping("/Ebedlo")
 public class EbedloController {
-
-    @Value("${camera.ebedlo.url}")
-    private String cameraUrl;
 
     @Autowired
     private EbedloData ebedloData;
@@ -49,7 +45,7 @@ public class EbedloController {
     }
 
     private BufferedImage analyzeAndReturnImage() {
-        BufferedImage cachedImage = ebedloAnalyzerService.getPreviewImage(cameraUrl);
+        BufferedImage cachedImage = ebedloAnalyzerService.getPreviewImage(ebedloManagerData.getCameraUrl());
         if (cachedImage != null) {
             ebedloAnalyzerService.getEbedloRestData(cachedImage, ebedloManagerData);
         }
@@ -78,7 +74,7 @@ public class EbedloController {
 
     @RequestMapping(value = "/ebedlodata")
     public ModelAndView getEbedloData() throws IOException {
-        BufferedImage cachedImage = ebedloAnalyzerService.getPreviewImage(cameraUrl);
+        BufferedImage cachedImage = ebedloAnalyzerService.getPreviewImage(ebedloManagerData.getCameraUrl());
         ModelAndView modelAndView = new ModelAndView("ebedlodata");
         String message = cachedImage != null
                 ? ebedloAnalyzerService.getEbedloRestData(cachedImage, ebedloManagerData).toString()

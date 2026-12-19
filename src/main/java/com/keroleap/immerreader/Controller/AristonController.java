@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import javax.imageio.ImageIO;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -41,16 +40,13 @@ public class AristonController {
     @Autowired
     private AristonManagerData aristonManagerData;
 
-    @Value("${camera.ariston.url:http://192.168.1.191/cgi/jpg/image.cgi}")
-    private String cameraUrl = "http://192.168.1.191/cgi/jpg/image.cgi";
-
     /**
      * Returns a cropped preview. The preview is best-effort: when the camera is
      * unreachable the last good frame is shown instead of failing the request.
      */
     @GetMapping("/image")
     public ResponseEntity<byte[]> getImage() throws IOException {
-        BufferedImage image = aristonAnalyzerService.getPreviewImage(cameraUrl);
+        BufferedImage image = aristonAnalyzerService.getPreviewImage(aristonManagerData.getCameraUrl());
         if (image == null) {
             return cameraUnavailable();
         }
@@ -66,7 +62,7 @@ public class AristonController {
      */
     @GetMapping("/uncroppedimage")
     public ResponseEntity<byte[]> getUncroppedImage() throws IOException {
-        BufferedImage image = aristonAnalyzerService.getPreviewImage(cameraUrl);
+        BufferedImage image = aristonAnalyzerService.getPreviewImage(aristonManagerData.getCameraUrl());
         if (image == null) {
             return cameraUnavailable();
         }
@@ -80,7 +76,7 @@ public class AristonController {
     @RequestMapping("/aristondata")
     public ModelAndView getAristonData() {
         ModelAndView modelAndView = new ModelAndView("immerdata");
-        BufferedImage image = aristonAnalyzerService.getPreviewImage(cameraUrl);
+        BufferedImage image = aristonAnalyzerService.getPreviewImage(aristonManagerData.getCameraUrl());
         String message = image != null
                 ? aristonAnalyzerService.getAristonRestData(image,
                         aristonManagerData.getStartX(), aristonManagerData.getStartY(),

@@ -10,7 +10,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.keroleap.immerreader.ErrorType;
@@ -52,9 +51,6 @@ public class ImmerScheduler {
 
     @Autowired
     private SchedulerHealthTracker schedulerHealthTracker;
-
-    @Value("${camera.immer.url:http://192.168.1.196/image/jpeg.cgi}")
-    private String cameraUrl = "http://192.168.1.196/image/jpeg.cgi";
 
     /**
      * Single scheduler thread. Reads run on this thread and the next read is
@@ -112,6 +108,7 @@ public class ImmerScheduler {
 
         int[] xs = immerManagerData.getXs();
         int[] ys = immerManagerData.getYs();
+        String cameraUrl = immerManagerData.getCameraUrl();
 
         try {
             BufferedImage cachedImage = immerAnalyzerService.getBufferedImage(cameraUrl);

@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicIntegerArray;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
@@ -34,6 +35,10 @@ public class EbedloManagerData {
     private volatile TrimMode trimMode = DEFAULT_TRIM_MODE;
     private final AtomicBoolean enabled = new AtomicBoolean(false);
 
+    // RTSP/HTTP camera URL, editable from the manager UI and persisted.
+    @Value("${camera.ebedlo.url:rtsp://frigate:utcatapo@192.168.1.194:554/stream1}")
+    private volatile String cameraUrl = "rtsp://frigate:utcatapo@192.168.1.194:554/stream1";
+
     @PostConstruct
     private void load() {
         File file = new File(DATA_FILE);
@@ -50,6 +55,7 @@ public class EbedloManagerData {
                 trimPercentage = clampTrimPercentage(parseDouble(props.getProperty("trimPercentage"), DEFAULT_TRIM_PERCENTAGE));
                 trimMode = TrimMode.fromString(props.getProperty("trimMode"));
                 enabled.set(Boolean.parseBoolean(props.getProperty("enabled", "false")));
+                cameraUrl = props.getProperty("cameraUrl", cameraUrl);
             } catch (IOException | NumberFormatException e) {
                 logger.warn("Could not load Ebedlo data from {}: {}", DATA_FILE, e.getMessage());
             }
@@ -67,6 +73,7 @@ public class EbedloManagerData {
         props.setProperty("trimPercentage", String.valueOf(trimPercentage));
         props.setProperty("trimMode", String.valueOf(trimMode));
         props.setProperty("enabled", String.valueOf(enabled.get()));
+        props.setProperty("cameraUrl", cameraUrl);
         File file = new File(DATA_FILE);
         File parent = file.getParentFile();
         if (!parent.exists() && !parent.mkdirs()) {
@@ -144,6 +151,15 @@ public class EbedloManagerData {
 
     public void setEnabled(boolean enabled) {
         this.enabled.set(enabled);
+        save();
+    }
+
+    public String getCameraUrl() {
+        return cameraUrl;
+    }
+
+    public void setCameraUrl(String cameraUrl) {
+        this.cameraUrl = cameraUrl;
         save();
     }
 

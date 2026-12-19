@@ -77,6 +77,27 @@ public class ImmerManagerController {
         return immerManagerData;
     }
 
+    /**
+     * Updates the camera snapshot URL used by both the scheduler and previews.
+     */
+    @PostMapping("/cameraUrl")
+    @ResponseBody
+    public ResponseEntity<?> setCameraUrl(@RequestParam String cameraUrl) {
+        String trimmed = cameraUrl == null ? "" : cameraUrl.trim();
+        if (trimmed.isEmpty()) {
+            return ResponseEntity.badRequest().body("Camera URL must not be empty");
+        }
+        if (!isSupportedCameraUrl(trimmed)) {
+            return ResponseEntity.badRequest().body("Camera URL must start with http://, https:// or rtsp://");
+        }
+        immerManagerData.setCameraUrl(trimmed);
+        return ResponseEntity.ok(immerManagerData);
+    }
+
+    private static boolean isSupportedCameraUrl(String url) {
+        return url.startsWith("http://") || url.startsWith("https://") || url.startsWith("rtsp://");
+    }
+
     @PostMapping("/toggle")
     @ResponseBody
     public ImmerManagerData toggleEnabled() {
@@ -131,6 +152,7 @@ public class ImmerManagerController {
         modelAndView.addObject("xs", immerManagerData.getXs());
         modelAndView.addObject("ys", immerManagerData.getYs());
         modelAndView.addObject("enabled", immerManagerData.isEnabled());
+        modelAndView.addObject("cameraUrl", immerManagerData.getCameraUrl());
         modelAndView.addObject("immerRest", immerData.getImmerRest());
         modelAndView.addObject("errorStats", errorStatistics.getLastErrorCounts("Immer"));
         modelAndView.addObject("referenceX", immerManagerData.getReferenceX());

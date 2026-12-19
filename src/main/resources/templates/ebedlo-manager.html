@@ -53,7 +53,7 @@
             margin-bottom: 5px;
             font-weight: bold;
         }
-        input[type="number"] {
+        input[type="number"], input[type="text"] {
             width: 100%;
             padding: 8px;
             border: 1px solid #0f3460;
@@ -337,6 +337,17 @@
                         </label>
                     </div>
 
+                    <div class="toggle-section">
+                        <form id="cameraUrlForm">
+                            <div class="form-group">
+                                <label for="cameraUrl">Camera Stream URL:</label>
+                                <input type="text" id="cameraUrl" name="cameraUrl" th:value="${cameraUrl}" required>
+                                <div class="threshold-hint">HTTP JPEG snapshot or RTSP stream URL.</div>
+                            </div>
+                            <button type="submit">Apply URL</button>
+                        </form>
+                    </div>
+
                     <div id="controlsPanel" th:classappend="${!enabled} ? 'disabled-overlay' : ''">
                         <form id="pointForm">
                             <div class="form-group">
@@ -588,6 +599,41 @@
                 console.error('Error:', error);
                 const status = document.getElementById('status');
                 status.textContent = 'Error: ' + error.message;
+                status.className = 'status success';
+            });
+        });
+
+        document.getElementById('cameraUrlForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const cameraUrl = document.getElementById('cameraUrl').value.trim();
+
+            fetch('/EbedloManager/cameraUrl', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'cameraUrl=' + encodeURIComponent(cameraUrl)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => { throw new Error(text); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('cameraUrl').value = data.cameraUrl;
+                const status = document.getElementById('status');
+                status.textContent = 'Camera URL updated!';
+                status.className = 'status success';
+                setTimeout(() => {
+                    status.className = 'status';
+                }, 2000);
+                refreshImage();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const status = document.getElementById('status');
+                status.textContent = 'Camera URL error: ' + error.message;
                 status.className = 'status success';
             });
         });

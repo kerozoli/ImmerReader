@@ -15,6 +15,8 @@ import com.keroleap.immerreader.SharedData.ImmerStatistics;
 import com.keroleap.immerreader.SharedData.ImmerStatisticsSnapshot;
 import com.keroleap.immerreader.SharedData.ErrorStatistics;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -138,6 +140,36 @@ class ImmerManagerControllerTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/ImmerManager/setThresholds")
                         .param("dark", "-3000000"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void setCameraUrl_updatesAndReturnsValue() throws Exception {
+        when(immerManagerData.getCameraUrl()).thenReturn("http://new-camera/image.jpg");
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/ImmerManager/cameraUrl")
+                        .param("cameraUrl", " http://new-camera/image.jpg "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cameraUrl").value("http://new-camera/image.jpg"));
+
+        verify(immerManagerData).setCameraUrl("http://new-camera/image.jpg");
+    }
+
+    @Test
+    void setCameraUrl_blank_returnsBadRequest() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/ImmerManager/cameraUrl")
+                        .param("cameraUrl", "   "))
+                .andExpect(status().isBadRequest());
+
+        verify(immerManagerData, never()).setCameraUrl(any());
+    }
+
+    @Test
+    void setCameraUrl_unsupportedScheme_returnsBadRequest() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/ImmerManager/cameraUrl")
+                        .param("cameraUrl", "ftp://camera/image.jpg"))
+                .andExpect(status().isBadRequest());
+
+        verify(immerManagerData, never()).setCameraUrl(any());
     }
 
     @Test

@@ -75,7 +75,7 @@
             font-weight: bold;
             font-size: 13px;
         }
-        input[type="number"] {
+        input[type="number"], input[type="text"] {
             width: 100%;
             padding: 6px;
             border: 1px solid #0f3460;
@@ -475,6 +475,17 @@
                 </label>
             </div>
 
+            <div class="toggle-section">
+                <form id="cameraUrlForm">
+                    <div class="form-group">
+                        <label for="cameraUrl">Camera Stream URL:</label>
+                        <input type="text" id="cameraUrl" name="cameraUrl" th:value="${cameraUrl}" required>
+                        <div style="font-size: 12px; color: #aaa; margin-top: 4px;">HTTP JPEG snapshot or RTSP stream URL.</div>
+                    </div>
+                    <button type="submit">Apply URL</button>
+                </form>
+            </div>
+
             <div id="controlsPanel" th:classappend="${!enabled} ? 'disabled-overlay' : ''">
                 <form id="pointsForm">
                     <h3>Points</h3>
@@ -816,6 +827,32 @@
         pointXInput.addEventListener('input', onPointInputChanged);
         pointYInput.addEventListener('input', onPointInputChanged);
         editModeBtn.addEventListener('click', toggleEditMode);
+
+        document.getElementById('cameraUrlForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const cameraUrl = document.getElementById('cameraUrl').value.trim();
+
+            fetch('/ImmerManager/cameraUrl', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'cameraUrl=' + encodeURIComponent(cameraUrl)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => { throw new Error(text); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('cameraUrl').value = data.cameraUrl;
+                showStatus('Camera URL updated!');
+                refreshImage();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus('Camera URL error: ' + error.message);
+            });
+        });
 
         document.getElementById('schedulerToggle').addEventListener('change', function() {
             fetch('/ImmerManager/toggle', {
