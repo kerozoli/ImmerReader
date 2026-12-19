@@ -15,6 +15,8 @@ import com.keroleap.immerreader.SharedData.AristonData;
 import com.keroleap.immerreader.SharedData.AristonManagerData;
 import com.keroleap.immerreader.SharedData.ErrorStatistics;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -121,6 +123,36 @@ class AristonManagerControllerTest {
                         .param("startY", "10")
                         .param("endX", "15"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void setCameraUrl_updatesAndReturnsValue() throws Exception {
+        when(aristonManagerData.getCameraUrl()).thenReturn("http://new-camera/image.jpg");
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/AristonManager/cameraUrl")
+                        .param("cameraUrl", " http://new-camera/image.jpg "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cameraUrl").value("http://new-camera/image.jpg"));
+
+        verify(aristonManagerData).setCameraUrl("http://new-camera/image.jpg");
+    }
+
+    @Test
+    void setCameraUrl_blank_returnsBadRequest() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/AristonManager/cameraUrl")
+                        .param("cameraUrl", "   "))
+                .andExpect(status().isBadRequest());
+
+        verify(aristonManagerData, never()).setCameraUrl(any());
+    }
+
+    @Test
+    void setCameraUrl_unsupportedScheme_returnsBadRequest() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/AristonManager/cameraUrl")
+                        .param("cameraUrl", "ftp://camera/image.jpg"))
+                .andExpect(status().isBadRequest());
+
+        verify(aristonManagerData, never()).setCameraUrl(any());
     }
 
     @Test

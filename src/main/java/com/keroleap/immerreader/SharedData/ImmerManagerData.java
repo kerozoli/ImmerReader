@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicIntegerArray;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
@@ -61,6 +62,10 @@ public class ImmerManagerData {
 
     private final AtomicBoolean enabled = new AtomicBoolean(false);
 
+    // Camera snapshot/stream URL, editable from the manager UI and persisted.
+    @Value("${camera.immer.url:http://192.168.1.196/image/jpeg.cgi}")
+    private volatile String cameraUrl = "http://192.168.1.196/image/jpeg.cgi";
+
     // Reference point for automatic light/dark mode detection
     private final AtomicInteger referenceX = new AtomicInteger(150);
     private final AtomicInteger referenceY = new AtomicInteger(150);
@@ -88,6 +93,7 @@ public class ImmerManagerData {
         Properties props = new Properties();
         try (FileInputStream fis = new FileInputStream(file)) {
             props.load(fis);
+            cameraUrl = props.getProperty("cameraUrl", cameraUrl);
 
             // Legacy migration: if old offset keys exist, compute individual points from them
             String legacyOffsetX = props.getProperty("offsetX");
@@ -138,6 +144,7 @@ public class ImmerManagerData {
             props.setProperty("y" + i, String.valueOf(ys.get(i)));
         }
         props.setProperty("enabled", String.valueOf(enabled.get()));
+        props.setProperty("cameraUrl", cameraUrl);
         props.setProperty("referenceX", String.valueOf(referenceX.get()));
         props.setProperty("referenceY", String.valueOf(referenceY.get()));
         props.setProperty("referenceThreshold", String.valueOf(referenceThreshold.get()));
@@ -198,6 +205,15 @@ public class ImmerManagerData {
 
     public void setEnabled(boolean enabled) {
         this.enabled.set(enabled);
+        save();
+    }
+
+    public String getCameraUrl() {
+        return cameraUrl;
+    }
+
+    public void setCameraUrl(String cameraUrl) {
+        this.cameraUrl = cameraUrl;
         save();
     }
 

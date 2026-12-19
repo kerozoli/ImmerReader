@@ -15,7 +15,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.Trigger;
 import org.springframework.scheduling.TriggerContext;
@@ -60,9 +59,6 @@ public class AristonScheduler {
 
     @Autowired
     private TaskScheduler taskScheduler;
-
-    @Value("${camera.ariston.url:http://192.168.1.191/cgi/jpg/image.cgi}")
-    private String cameraUrl = "http://192.168.1.191/cgi/jpg/image.cgi";
 
     /**
      * Dedicated thread for the blocking camera read. It is deliberately separate
@@ -142,7 +138,7 @@ public class AristonScheduler {
         }
 
         try {
-            BufferedImage image = aristonAnalyzerService.getBufferedImage(cameraUrl);
+            BufferedImage image = aristonAnalyzerService.getBufferedImage(aristonManagerData.getCameraUrl());
             AristonRest result = aristonAnalyzerService.getAristonRestData(image,
                     aristonManagerData.getStartX(), aristonManagerData.getStartY(),
                     aristonManagerData.getControlX(), aristonManagerData.getControlY(),

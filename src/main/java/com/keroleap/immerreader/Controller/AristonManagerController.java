@@ -3,6 +3,7 @@ package com.keroleap.immerreader.Controller;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,6 +49,27 @@ public class AristonManagerController {
         aristonManagerData.setEndY(endY);
         aristonManagerData.setIntervalSeconds(intervalSeconds);
         return aristonManagerData;
+    }
+
+    /**
+     * Updates the camera snapshot URL used by both the scheduler and previews.
+     */
+    @PostMapping("/cameraUrl")
+    @ResponseBody
+    public ResponseEntity<?> setCameraUrl(@RequestParam String cameraUrl) {
+        String trimmed = cameraUrl == null ? "" : cameraUrl.trim();
+        if (trimmed.isEmpty()) {
+            return ResponseEntity.badRequest().body("Camera URL must not be empty");
+        }
+        if (!isSupportedCameraUrl(trimmed)) {
+            return ResponseEntity.badRequest().body("Camera URL must start with http://, https:// or rtsp://");
+        }
+        aristonManagerData.setCameraUrl(trimmed);
+        return ResponseEntity.ok(aristonManagerData);
+    }
+
+    private static boolean isSupportedCameraUrl(String url) {
+        return url.startsWith("http://") || url.startsWith("https://") || url.startsWith("rtsp://");
     }
 
     @PostMapping("/toggle")
@@ -107,6 +129,7 @@ public class AristonManagerController {
         modelAndView.addObject("endY", aristonManagerData.getEndY());
         modelAndView.addObject("intervalSeconds", aristonManagerData.getIntervalSeconds());
         modelAndView.addObject("enabled", aristonManagerData.isEnabled());
+        modelAndView.addObject("cameraUrl", aristonManagerData.getCameraUrl());
         modelAndView.addObject("aristonRest", aristonData.getAristonRest());
         modelAndView.addObject("errorStats", errorStatistics.getLastErrorCounts("Ariston"));
         return modelAndView;

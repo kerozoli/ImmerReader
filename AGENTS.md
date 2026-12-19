@@ -33,7 +33,7 @@ IP Camera (hardcoded URL) → Scheduler → AnalyzerService → SharedData (sing
 - **ImmerScheduler** uses its own `ScheduledExecutorService`. On success the next read is after 2 s; on timeout/error it increments the delay by 1 s up to 60 s.
 - **AristonScheduler** uses Spring's `@Scheduled(fixedRate = 15000)` and executor-based timeout.
 - **AnalyzerServices** mutate the input `BufferedImage` in place (draw red/white crosses) before analysis.
-- Camera URLs are **hardcoded** in scheduler and controller classes, not in `application.properties`.
+- Camera URLs default to `camera.*.url` properties in `application.properties` and can be overridden per system from the manager UI; overrides are persisted to `/data/*.properties`.
 
 ### Package Structure
 
@@ -58,7 +58,7 @@ IP Camera (hardcoded URL) → Scheduler → AnalyzerService → SharedData (sing
 
 `src/main/resources/application.properties`:
 - `server.port=8099`
-- Camera URLs are **not** here; they are hardcoded in scheduler/service/controller classes.
+- `camera.immer.url`, `camera.ariston.url`, `camera.ebedlo.url` provide the default camera URLs. They can be changed from each manager page; the chosen URL is persisted and takes precedence over the property on the next start.
 
 ## Docker
 

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.keroleap.immerreader.Service.RtspFrameGrabber;
 import com.keroleap.immerreader.SharedData.EbedloData;
 import com.keroleap.immerreader.SharedData.EbedloManagerData;
 import com.keroleap.immerreader.SharedData.ErrorStatistics;
@@ -29,6 +30,9 @@ public class EbedloManagerController {
 
     @Autowired
     private ErrorStatistics errorStatistics;
+
+    @Autowired
+    private RtspFrameGrabber rtspFrameGrabber;
 
     @PostMapping("/set")
     @ResponseBody
@@ -57,6 +61,32 @@ public class EbedloManagerController {
         } catch (NumberFormatException e) {
             return ResponseEntity.badRequest().body("Invalid coordinate value: " + e.getMessage());
         }
+    }
+
+    /**
+     * Updates the camera stream URL and stops the previous RTSP stream so the
+     * old camera is released immediately.
+     */
+    @PostMapping("/cameraUrl")
+    @ResponseBody
+    public ResponseEntity<?> setCameraUrl(@RequestParam String cameraUrl) {
+        String trimmed = cameraUrl == null ? "" : cameraUrl.trim();
+        if (trimmed.isEmpty()) {
+            return ResponseEntity.badRequest().body("Camera URL must not be empty");
+        }
+        if (!isSupportedCameraUrl(trimmed)) {
+            return ResponseEntity.badRequest().body("Camera URL must start with http://, https:// or rtsp://");
+        }
+        String previousUrl = ebedloManagerData.getCameraUrl();
+        ebedloManagerData.setCameraUrl(trimmed);
+        if (previousUrl != null && !previousUrl.isBlank() && !previousUrl.equals(trimmed)) {
+            rtspFrameGrabber.stopStream(previousUrl);
+        }
+        return ResponseEntity.ok(ebedloManagerData);
+    }
+
+    private static boolean isSupportedCameraUrl(String url) {
+        return url.startsWith("http://") || url.startsWith("https://") || url.startsWith("rtsp://");
     }
 
     @PostMapping("/toggle")
@@ -96,6 +126,7 @@ public class EbedloManagerController {
         modelAndView.addObject("trimPercentage", ebedloManagerData.getTrimPercentage());
         modelAndView.addObject("trimMode", ebedloManagerData.getTrimMode());
         modelAndView.addObject("enabled", ebedloManagerData.isEnabled());
+        modelAndView.addObject("cameraUrl", ebedloManagerData.getCameraUrl());
         modelAndView.addObject("ebedloRest", ebedloData.getEbedloRest());
         modelAndView.addObject("errorStats", errorStatistics.getLastErrorCounts("Ebedlo"));
         return modelAndView;

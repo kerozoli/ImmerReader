@@ -86,6 +86,18 @@ class ImmerManagerDataTest {
     }
 
     @Test
+    void defaultCameraUrlIsSet() {
+        assertEquals("http://192.168.1.196/image/jpeg.cgi", newInstance().getCameraUrl());
+    }
+
+    @Test
+    void setAndGetCameraUrl() {
+        ImmerManagerData data = newInstance();
+        data.setCameraUrl("rtsp://camera/stream");
+        assertEquals("rtsp://camera/stream", data.getCameraUrl());
+    }
+
+    @Test
     void setEnabledMultipleTimes() {
         ImmerManagerData data = newInstance();
         data.setEnabled(false);

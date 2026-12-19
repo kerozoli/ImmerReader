@@ -53,7 +53,11 @@ IP Camera (JPEG) → ImageProcessingService → Scheduled Parser → SharedData 
 
 ### Configuration
 
-Camera URLs in `src/main/resources/application.properties`:
+Camera URLs default to the values in `src/main/resources/application.properties`:
 - `camera.immer.url` - Immergas camera endpoint
 - `camera.ariston.url` - Ariston camera endpoint
+- `camera.ebedlo.url` - Ebedlo camera endpoint (RTSP or HTTP)
 - `server.port` - Application port (default: 8099)
+
+Each manager page can override its camera URL at runtime (`POST /{System}Manager/cameraUrl`).
+The override is persisted to `/data/*.properties` and used by both the scheduler and previews.

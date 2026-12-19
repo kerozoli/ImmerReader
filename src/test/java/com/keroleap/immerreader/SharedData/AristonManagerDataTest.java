@@ -113,6 +113,18 @@ class AristonManagerDataTest {
     }
 
     @Test
+    void defaultCameraUrlIsSet() {
+        assertEquals("http://192.168.1.191/cgi/jpg/image.cgi", newInstance().getCameraUrl());
+    }
+
+    @Test
+    void setAndGetCameraUrl() {
+        AristonManagerData data = newInstance();
+        data.setCameraUrl("rtsp://camera/stream");
+        assertEquals("rtsp://camera/stream", data.getCameraUrl());
+    }
+
+    @Test
     void setEnabledMultipleTimes() {
         AristonManagerData data = newInstance();
         data.setEnabled(false);

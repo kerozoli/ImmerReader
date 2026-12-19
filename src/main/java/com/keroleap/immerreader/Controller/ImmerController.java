@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import javax.imageio.ImageIO;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -42,16 +41,13 @@ public class ImmerController {
     @Autowired
     private ImmerManagerData immerManagerData;
 
-    @Value("${camera.immer.url:http://192.168.1.196/image/jpeg.cgi}")
-    private String cameraUrl = "http://192.168.1.196/image/jpeg.cgi";
-
     /**
      * Returns a cropped preview. The preview is best-effort: when the camera is
      * unreachable the last good frame is shown instead of failing the request.
      */
     @GetMapping("/image")
     public ResponseEntity<byte[]> getImage() throws IOException {
-        BufferedImage image = immerAnalyzerService.getPreviewImage(cameraUrl);
+        BufferedImage image = immerAnalyzerService.getPreviewImage(immerManagerData.getCameraUrl());
         if (image == null) {
             return cameraUnavailable();
         }
@@ -65,7 +61,7 @@ public class ImmerController {
     @GetMapping("/uncroppedimage")
     public ResponseEntity<byte[]> getUncroppedImage(@RequestParam(required = false, defaultValue = "true") boolean analyze)
             throws IOException {
-        BufferedImage image = immerAnalyzerService.getPreviewImage(cameraUrl);
+        BufferedImage image = immerAnalyzerService.getPreviewImage(immerManagerData.getCameraUrl());
         if (image == null) {
             return cameraUnavailable();
         }
@@ -78,7 +74,7 @@ public class ImmerController {
     @RequestMapping("/immerdata")
     public ModelAndView getImmerData() {
         ModelAndView modelAndView = new ModelAndView("immerdata");
-        BufferedImage image = immerAnalyzerService.getPreviewImage(cameraUrl);
+        BufferedImage image = immerAnalyzerService.getPreviewImage(immerManagerData.getCameraUrl());
         String message = image != null
                 ? immerAnalyzerService.getImmerRestData(image, immerManagerData.getXs(), immerManagerData.getYs()).toString()
                 : "Camera unavailable";
